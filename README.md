@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FLUX.1 Kontext Image Editor
 
-## Getting Started
+A Next.js application that integrates with FAL AI's FLUX.1 Kontext model for AI-powered image editing. This app allows users to edit images by providing contextual prompts.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Image Editing**: Edit images using natural language prompts
+- **Database Storage**: Track all editing requests with PostgreSQL and Drizzle ORM
+- **Queue Management**: Handle long-running requests with queue system
+- **Real-time Status**: Check the status of image generation requests
+- **History**: View previous editing requests
+- **Responsive UI**: Built with Tailwind CSS and Radix UI components
+
+## Prerequisites
+
+- Node.js 18+ 
+- PostgreSQL database
+- FAL AI API key
+
+## Setup
+
+1. **Clone and install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Set up environment variables**:
+   Copy `.env.example` to `.env.local` and fill in your values:
+   ```bash
+   cp .env.example .env.local
+   ```
+   
+   Required variables:
+   - `DATABASE_URL`: PostgreSQL connection string
+   - `FAL_KEY`: Your FAL AI API key
+
+3. **Set up the database**:
+   ```bash
+   # Generate migration files
+   npm run db:generate
+   
+   # Run migrations
+   npm run db:migrate
+   ```
+
+4. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+   
+   Open [http://localhost:3000](http://localhost:3000) to view the application.
+
+## API Endpoints
+
+### POST `/api/generate`
+Generate an edited image synchronously.
+
+**Request Body**:
+```json
+{
+  "prompt": "Put a donut next to the flour",
+  "image_url": "https://example.com/image.jpg",
+  "guidance_scale": 3.5,
+  "num_images": 1,
+  "output_format": "jpeg",
+  "safety_tolerance": "2",
+  "aspect_ratio": "1:1"
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### POST `/api/queue`
+Queue an image editing request for asynchronous processing.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### GET `/api/status/[id]`
+Check the status of a queued request.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### GET `/api/history`
+Get a list of previous editing requests.
 
-## Learn More
+## Database Schema
 
-To learn more about Next.js, take a look at the following resources:
+The application uses a single table `image_edit_requests` to store:
+- Request parameters (prompt, image URL, settings)
+- Processing status
+- Generated results
+- Error messages
+- Timestamps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Framework**: Next.js 15 with App Router
+- **Database**: PostgreSQL with Drizzle ORM
+- **AI Integration**: FAL AI FLUX.1 Kontext
+- **UI**: Tailwind CSS + Radix UI
+- **TypeScript**: Full type safety
 
-## Deploy on Vercel
+## Development Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run db:generate` - Generate database migration files
+- `npm run db:migrate` - Run database migrations
+- `npm run db:studio` - Open Drizzle Studio for database management
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Usage
+
+1. **Upload Image**: Provide a publicly accessible image URL
+2. **Describe Changes**: Write a natural language prompt describing what you want to change
+3. **Configure Settings**: Adjust guidance scale, aspect ratio, safety tolerance, etc.
+4. **Generate**: Click "Generate Edited Image" to process the request
+5. **View Results**: See the edited image(s) and generation details
+
+## FAL AI Integration
+
+This app uses the FLUX.1 Kontext model which excels at:
+- Understanding context within images
+- Following detailed editing instructions
+- Maintaining image quality and coherence
+- Supporting various aspect ratios and formats
+
+For more information about FLUX.1 Kontext capabilities, visit the [FAL AI documentation](https://fal.ai/models/fal-ai/flux-pro/kontext).
